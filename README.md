@@ -29,6 +29,7 @@ With 300 movies, HyPE put the right movies higher for requests about a subject o
 
 ```
 app.js                      MCP server
+chat.js                     function calling chat in the terminal
 lib/                        Neo4j driver, Ollama client, .env loader
 services/
   recommend-hype.js
@@ -64,9 +65,24 @@ The MCP server returns the matched movies with their directors' other works, sim
 
 Running `ingest/hyde.js` removes the question nodes' links, so run `ingest/hype.js` again before using the MCP server.
 
+## Function Calling
+
+```bash
+ollama pull qwen2.5
+node chat.js
+```
+
+The same search also works without MCP. `chat.js` registers `recommendHype` as a tool for qwen2.5 and runs it in the same process when the model calls it. Gemma2 is not used here because Ollama does not support tool calling for it. Press Enter on an empty line to quit.
+
 ## Example
 
-![Result](./example2.png)
+MCP with Claude Desktop
+
+![MCP](./example2.png)
+
+Function calling with qwen2.5
+
+![Function calling](./function_calling.png)
 
 ## Note
 
