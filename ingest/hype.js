@@ -14,6 +14,7 @@ const movies = rows
     title: r.title,
     overview: r.overview,
     director: r.director,
+    tags: r.keywords,
     genres: GENRES.filter((g) => r.genres.includes(g)),
   }));
 
@@ -35,6 +36,25 @@ Describe the mood, situation or theme. Never mention the title or characters.`,
   m.questions = cache[m.id];
 }
 
+const KEYWORDS = "data/keywords.json";
+const keywords = existsSync(KEYWORDS) ? JSON.parse(readFileSync(KEYWORDS, "utf8")) : {};
+for (const [i, m] of movies.entries()) {
+  if (!keywords[m.id]) {
+    const out = await generate(
+      `Movie:${m.title}
+Overview:${m.overview}
+Tags:${m.tags}
+Return JSON {"keywords": [...]} with 3-5 English keywords for the main subjects of this movie.
+Use common lowercase words or short phrases such as "robot", "artificial intelligence", "time travel", "revenge".`,
+      true,
+    );
+    keywords[m.id] = out.keywords.map((k) => k.toLowerCase());
+    writeFileSync(KEYWORDS, JSON.stringify(keywords));
+    console.log(`키워드 생성${i + 1}/${movies.length}${m.title}`);
+  }
+  m.keywords = keywords[m.id];
+}
+
 for (let i = 0; i < movies.length; i += 50) {
   const batch = movies.slice(i, i + 50);
   const vectors = await embed(batch.map((m) => m.overview));
@@ -46,7 +66,7 @@ for (let i = 0; i < movies.length; i += 50) {
   console.log(`임베딩${i + batch.length}/${movies.length}`);
 }
 
-await driver.executeQuery("MATCH (n) WHERE n:Movie OR n:Person OR n:Genre OR n:Question DETACH DELETE n");
+await driver.executeQuery("MATCH (n) WHERE n:Movie OR n:Person OR n:Genre OR n:Question OR n:Keyword DETACH DELETE n");
 
 for (const [name, label] of [["movie_overview", "Movie"], ["question_embedding", "Question"]]) {
   await driver.executeQuery(`
@@ -63,6 +83,7 @@ await driver.executeQuery(
    MERGE (p:Person {name: row.director})
    MERGE (p)-[:DIRECTED]->(m)
    FOREACH (g IN row.genres | MERGE (x:Genre {name: g}) MERGE (m)-[:HAS_GENRE]->(x))
+   FOREACH (k IN row.keywords | MERGE (x:Keyword {name: k}) MERGE (m)-[:HAS_KEYWORD]->(x))
    WITH m, row
    UNWIND row.questions AS q
    CREATE (:Question {text: q.text, embedding: q.embedding})-[:ABOUT]->(m)`,

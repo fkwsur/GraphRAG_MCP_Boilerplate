@@ -22,31 +22,25 @@ Request:${query}
      ORDER BY score DESC LIMIT 15
      MATCH (d:Person)-[:DIRECTED]->(m)
      OPTIONAL MATCH (d)-[:DIRECTED]->(other:Movie) WHERE other <> m
-     RETURN m.title AS title, m.overview AS overview, score, d.name AS director, collect(other.title) AS others
+     WITH m, score, d, collect(other.title) AS others
+     OPTIONAL MATCH (m)-[:HAS_KEYWORD]->(k:Keyword)<-[:HAS_KEYWORD]-(sim:Movie)
+     WHERE COUNT { (k)<-[:HAS_KEYWORD]-() } <= 20
+     WITH m, score, d, others, sim, count(k) AS shared
+     ORDER BY shared DESC
+     WITH m, score, d, others, collect(CASE WHEN shared >= 2 THEN sim.title END)[0..2] AS similar
+     RETURN m.title AS title, m.overview AS overview, score, d.name AS director, others, similar
      ORDER BY score DESC`,
     { vector, genres: spec.genres },
   );
   const movies = records.map((r) => r.toObject());
 
-  const context = movies
-    .map((m) => `-${m.title} (감독${m.director}, 같은 감독 작품:${m.others.join(", ") || "없음"}):${m.overview}`)
-    .join("\n");
-  const answer = await generate(`아래 영화 목록만 근거로 사용자 요청에 맞는 영화 3편을 한국어로 추천하고 이유를 한 줄씩 써줘.
-목록 순서는 참고만 하고, 줄거리를 읽고 요청 조건에 맞지 않는 영화는 빼줘.
-영화 제목은 목록에 있는 영어 제목 그대로 써줘. 목록에 없는 영화는 지어내지 마.
-
-1. 제목
-   - 추천 이유: (한 줄)
-   - 감독:
-   - 함께 보면 좋은 영화: (같은 감독 작품 1~2편, 없으면 "없음")
-
-[요청]${query}
-[영화 목록]
-${context}`);
-
-  const results = movies
-    .map((m) => `-${m.title} (${m.score.toFixed(3)}) 감독:${m.director} →${m.others.join(", ")}`)
-    .join("\n");
-
-  return `[검색 결과]\n${results}\n\n[답변]\n${answer}`;
+  return movies
+    .map(
+      (m) => `-${m.title} (${m.score.toFixed(3)})
+  감독: ${m.director}
+  이 감독의 다른 영화: ${m.others.join(", ") || "없음"}
+  비슷한 영화: ${m.similar.join(", ") || "없음"}
+  줄거리: ${m.overview}`,
+    )
+    .join("\n\n");
 }

@@ -1,7 +1,7 @@
 import { parse } from "csv-parse/sync";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { GENRES, driver } from "../lib/db.js";
-import { embed } from "../lib/llm.js";
+import { embed, generate } from "../lib/llm.js";
 
 const rows = parse(readFileSync("data/movies.csv"), { columns: true });
 
@@ -14,8 +14,28 @@ const movies = rows
     title: r.title,
     overview: r.overview,
     director: r.director,
+    tags: r.keywords,
     genres: GENRES.filter((g) => r.genres.includes(g)),
   }));
+
+const KEYWORDS = "data/keywords.json";
+const keywords = existsSync(KEYWORDS) ? JSON.parse(readFileSync(KEYWORDS, "utf8")) : {};
+for (const [i, m] of movies.entries()) {
+  if (!keywords[m.id]) {
+    const out = await generate(
+      `Movie:${m.title}
+Overview:${m.overview}
+Tags:${m.tags}
+Return JSON {"keywords": [...]} with 3-5 English keywords for the main subjects of this movie.
+Use common lowercase words or short phrases such as "robot", "artificial intelligence", "time travel", "revenge".`,
+      true,
+    );
+    keywords[m.id] = out.keywords.map((k) => k.toLowerCase());
+    writeFileSync(KEYWORDS, JSON.stringify(keywords));
+    console.log(`키워드 생성${i + 1}/${movies.length}${m.title}`);
+  }
+  m.keywords = keywords[m.id];
+}
 
 for (let i = 0; i < movies.length; i += 50) {
   const batch = movies.slice(i, i + 50);
@@ -25,7 +45,7 @@ for (let i = 0; i < movies.length; i += 50) {
 }
 
 await driver.executeQuery(
-  "MATCH (n) WHERE n:Movie OR n:Person OR n:Genre DETACH DELETE n",
+  "MATCH (n) WHERE n:Movie OR n:Person OR n:Genre OR n:Keyword DETACH DELETE n",
 );
 
 await driver.executeQuery(`
@@ -40,7 +60,8 @@ await driver.executeQuery(
    SET m.title = row.title, m.overview = row.overview, m.embedding = row.embedding
    MERGE (p:Person {name: row.director}) 
    MERGE (p)-[:DIRECTED]->(m) 
-   FOREACH (g IN row.genres | MERGE (x:Genre {name: g}) MERGE (m)-[:HAS_GENRE]->(x))`,
+   FOREACH (g IN row.genres | MERGE (x:Genre {name: g}) MERGE (m)-[:HAS_GENRE]->(x))
+   FOREACH (k IN row.keywords | MERGE (x:Keyword {name: k}) MERGE (m)-[:HAS_KEYWORD]->(x))`,
   { movies },
 );
 
@@ -50,7 +71,8 @@ await driver.executeQuery(
    SET m.title = row.title, m.overview = row.overview, m.embedding = row.embedding
    MERGE (p:Person {name: row.director})
    MERGE (p)-[:DIRECTED]->(m)
-   FOREACH (g IN row.genres | MERGE (x:Genre {name: g}) MERGE (m)-[:HAS_GENRE]->(x))`,
+   FOREACH (g IN row.genres | MERGE (x:Genre {name: g}) MERGE (m)-[:HAS_GENRE]->(x))
+   FOREACH (k IN row.keywords | MERGE (x:Keyword {name: k}) MERGE (m)-[:HAS_KEYWORD]->(x))`,
   { movies },
 );
 
