@@ -1,7 +1,7 @@
 import { driver, GENRES } from "../lib/db.js";
 import { embed, generate } from "../lib/llm.js";
 
-export async function recommendHyde(query) {
+export const recommendHyde = async (query) => {
   const spec = await generate(
     `Turn this movie request into JSON.
   Request:${query}
@@ -15,9 +15,10 @@ export async function recommendHyde(query) {
 Output only the overview.`,
   );
 
-  const [vector] = await embed([fakePlot]);
+  const vectors = await embed([fakePlot]);
+  const vector = vectors[0];
 
-  const { records } = await driver.executeQuery(
+  const result = await driver.executeQuery(
     `CALL db.index.vector.queryNodes('movie_overview', 60, $vector) YIELD node AS m, score
      MATCH (m)-[:HAS_GENRE]->(g:Genre)
      WITH m, score, collect(g.name) AS genres
@@ -33,17 +34,20 @@ Output only the overview.`,
      WITH m, score, d, others, collect(CASE WHEN shared >= 2 THEN sim.title END)[0..2] AS similar
      RETURN m.title AS title, m.overview AS overview, score, d.name AS director, others, similar
      ORDER BY score DESC`,
-    { vector, genres: spec.genres },
+    {
+      vector: vector,
+      genres: spec.genres,
+    },
   );
-  const movies = records.map((r) => r.toObject());
 
-  return movies
-    .map(
-      (m) => `-${m.title} (${m.score.toFixed(3)})
-  감독: ${m.director}
-  이 감독의 다른 영화: ${m.others.join(", ") || "없음"}
-  비슷한 영화: ${m.similar.join(", ") || "없음"}
-  줄거리: ${m.overview}`,
-    )
+  return result.records
+    .map((record) => {
+      const movie = record.toObject();
+      return `-${movie.title} (${movie.score.toFixed(3)})
+  감독: ${movie.director}
+  이 감독의 다른 영화: ${movie.others.join(", ") || "없음"}
+  비슷한 영화: ${movie.similar.join(", ") || "없음"}
+  줄거리: ${movie.overview}`;
+    })
     .join("\n\n");
-}
+};

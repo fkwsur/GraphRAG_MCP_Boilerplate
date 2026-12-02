@@ -5,7 +5,10 @@ import { driver } from "./lib/db.js";
 import { recommendHype } from "./services/recommend-hype.js";
 
 const server = new McpServer(
-  { name: "movie-rag", version: "1.0.0" },
+  {
+    name: "movie-rag",
+    version: "1.0.0",
+  },
   {
     instructions:
       "검색 결과에서 요청에 맞는 영화 3편을 골라 줄거리를 근거로 한국어로 소개한다. 목록 순서는 참고만 하고, 요청 조건에 맞지 않는 영화는 빼며, 목록에 없는 영화는 지어내지 않는다. 같은 감독 작품은 내용이 비슷해서가 아니라 같은 감독이라 함께 나온 것이므로 '이 감독의 다른 영화'로, 비슷한 영화는 주제 키워드가 겹쳐서 함께 나온 영화로 소개한다. 검색 점수나 시스템 개선에 대한 의견은 덧붙이지 않는다.",
@@ -22,14 +25,20 @@ server.registerTool(
       query: z.string().describe("예: 머리 쓰면서 봐야 하는 반전 있는 영화"),
     },
   },
-  async ({ query }) => {
-    const answer = await recommendHype(query);
-    return { content: [{ type: "text", text: answer }] };
+  async (req) => {
+    const answer = await recommendHype(req.query);
+    return {
+      content: [
+        {
+          type: "text",
+          text: answer,
+        },
+      ],
+    };
   },
 );
 
 await server.connect(new StdioServerTransport());
-
 
 process.on("SIGINT", async () => {
   await driver.close();
