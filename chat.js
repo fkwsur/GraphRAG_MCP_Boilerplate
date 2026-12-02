@@ -53,6 +53,9 @@ const ask = async (data) => {
     method: "POST",
     body: JSON.stringify({ model: "qwen2.5", messages: data, tools, stream: false, options: { temperature: 0 } }),
   });
+  if (!res.ok) {
+    throw new Error(`Ollama ${res.status}: ${await res.text()}`);
+  }
   const { message } = await res.json();
   messages.push(message);
 
