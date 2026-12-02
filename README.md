@@ -78,11 +78,11 @@ The same search also works without MCP. `chat.js` registers `recommendHype` as a
 
 MCP with Claude Desktop
 
-![MCP](./example2.png)
+![MCP](./data/example2.png)
 
 Function calling with qwen2.5
 
-![Function calling](./function_calling.png)
+![Function calling](./data/function_calling.png)
 
 ## Note
 
