@@ -21,6 +21,8 @@ Keywords work the same way. Gemma2 picks 3-5 topic keywords for each movie, and 
 
 HyDE matches plot against plot. HyPE matches question against question.
 
+HyPE adds EmbeddingGemma's `task: sentence similarity | query:` prefix to both the request and the stored questions. In testing, this put more of the right movies in the top five. HyDE showed no difference with the matching `title: none | text:` prefix, so it is left without one.
+
 With 300 movies, HyPE put the right movies higher for requests about a subject or setting, such as a magic school or a prison escape. HyDE did better when the request reads like a plot, such as being stranded alone in space, but it needs one more Gemma2 call per request. The better choice depends on the data and on what users tend to ask, so test both before extending this.
 
 ## Structure

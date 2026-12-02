@@ -10,7 +10,7 @@ Request:${query}
     true,
   );
 
-  const [vector] = await embed([spec.question]);
+  const [vector] = await embed([`task: sentence similarity | query: ${spec.question}`]);
 
   const { records } = await driver.executeQuery(
     `CALL db.index.vector.queryNodes('question_embedding', 60, $vector) YIELD node AS q, score
