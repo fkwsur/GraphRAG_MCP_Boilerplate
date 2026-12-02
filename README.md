@@ -60,7 +60,7 @@ Running `ingest/hyde.js` removes the question nodes' links, so run `ingest/hype.
 
 ## Example
 
-![Result](./테스트%20결과.png)
+![Result](./example.png)
 
 ## Note
 
