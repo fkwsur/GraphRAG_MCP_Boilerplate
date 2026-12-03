@@ -1,6 +1,6 @@
 ## Description
 
-This boilerplate shows how to build a GraphRAG MCP server on Neo4j 5.22, using movie recommendation as the example. Movies, directors, genres and topic keywords are stored as a graph, and their embeddings from EmbeddingGemma live in the same database, so vector search and graph traversal run in a single query without a separate vector store. When a user asks for a movie in Korean, Gemma2 handles query rewriting, vector search finds the closest matches, and the graph connects them to other films by the same director and to films that share the same topics. This gives the answer context that vector search alone cannot provide. Both HyDE and HyPE are included for the search step, so the two can be tested side by side.
+A movie recommender built as a GraphRAG MCP server on Neo4j 5.22. Movies, directors, genres and topic keywords are stored as a graph, and their embeddings from EmbeddingGemma live in the same database, so vector search and graph traversal run in a single query without a separate vector store. When a user asks for a movie in Korean, Gemma2 handles query rewriting, vector search finds the closest matches, and the graph connects them to other films by the same director and to films that share the same topics. This gives the answer context that vector search alone cannot provide. Both HyDE and HyPE are included for the search step, so the two can be tested side by side.
 
 ## Graph
 
@@ -21,7 +21,7 @@ Keywords work the same way. Gemma2 extracts 3-5 topic keywords from each movie, 
 
 HyDE matches plot against plot. HyPE matches question against question.
 
-With 300 movies, HyPE put the right movies higher for requests about a subject or setting, such as a magic school or a prison escape. HyDE did better when the request reads like a plot, such as being stranded alone in space, but it needs one more Gemma2 call per request. The better choice depends on the data and on what users tend to ask, so test both before extending this.
+With 300 movies, HyPE put the right movies higher for requests about a subject or setting, such as a magic school or a prison escape. HyDE did better when the request reads like a plot, such as being stranded alone in space, but it needs one more Gemma2 call per request. The better choice depends on the data and on what users tend to ask, so both are kept for comparison.
 
 ## Structure
 
@@ -53,12 +53,12 @@ node ingest/hype.js
 npm run inspect
 ```
 
-Requires Neo4j 5.11+ and Ollama. Connection settings are in `.env`.
+Requires Neo4j 5.11+ and Ollama. Copy `.env.example` to `.env` and fill in your connection settings.
 
 ## MCP
 
 ```bash
-claude mcp add movie-rag -- node /path/to/GraphRAG-MCP-Boilerplate/app.js
+claude mcp add movie-rag -- node /path/to/GraphRAG-MCP-Movie-Recommender/app.js
 ```
 
 The MCP server has three tools.

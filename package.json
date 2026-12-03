@@ -1,5 +1,5 @@
 {
-  "name": "graphrag-mcp-boilerplate",
+  "name": "graphrag-mcp-movie-recommender",
   "version": "1.0.0",
   "main": "app.js",
   "scripts": {
