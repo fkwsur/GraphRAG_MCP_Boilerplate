@@ -32,6 +32,7 @@ lib/                        Neo4j driver, Ollama client, .env loader
 services/
   recommend-hype.js
   recommend-hyde.js
+  recommend-langchain.js    HyPE search written with LangChain.js
   find-by-director.js
   find-similar.js
 ingest/
@@ -83,6 +84,10 @@ node chat.js
 ```
 
 The same search also works without MCP. `chat.js` registers `recommendHype` as a tool for qwen2.5 and runs it in the same process when the model calls it. Gemma2 is not used here because Ollama does not support tool calling for it. Press Enter on an empty line to quit.
+
+## LangChain
+
+`services/recommend-langchain.js` is the same HyPE search written with LangChain.js, kept to compare it with calling Ollama and Neo4j directly. The prompt, Gemma2 call and JSON parsing are joined into one chain, and the vector search runs through `Neo4jVectorStore` with the same graph query. Both return the same movies and scores.
 
 ## Example
 
