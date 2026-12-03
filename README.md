@@ -58,7 +58,7 @@ Requires Neo4j 5.11+ and Ollama. Copy `.env.example` to `.env` and fill in your 
 ## MCP
 
 ```bash
-claude mcp add movie-rag -- node /path/to/GraphRAG-MCP-Movie-Recommender/app.js
+claude mcp add movie-rag -- node /path/to/GraphRAG_MCP_Movie_Recommender/app.js
 ```
 
 The MCP server has three tools.
