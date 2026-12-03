@@ -88,13 +88,9 @@ The same search also works without MCP. `chat.js` registers `recommendHype` as a
 
 ## Example
 
-Recommending by mood (recommend_movies)
+Recommending by theme (recommend_movies)
 
-![Recommend](./data/mcp_recommend.png)
-
-Other works by the same director in the results (recommend_movies)
-
-![Director works](./data/mcp_director_works.png)
+![Recommend](./data/mcp_director_works.png)
 
 Other movies by a director (find_by_director)
 
