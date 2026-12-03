@@ -87,7 +87,7 @@ The same search also works without MCP. `chat.js` registers `recommendHype` as a
 
 ## LangChain
 
-`services/recommend-langchain.js` is the same HyPE search written with LangChain.js, kept to compare it with calling Ollama and Neo4j directly. The prompt, Gemma2 call and JSON parsing are joined into one chain, and the vector search runs through `Neo4jVectorStore` with the same graph query. Both return the same movies and scores.
+`services/recommend-langchain.js` is the same HyPE search, written with LangChain.js to compare it with calling Ollama and Neo4j directly. The prompt, Gemma2 call and JSON parsing are joined into one chain, and the vector search runs through `Neo4jVectorStore` with the same graph query. Both return the same movies and search scores.
 
 ## Example
 
