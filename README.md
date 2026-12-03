@@ -34,6 +34,8 @@ lib/                        Neo4j driver, Ollama client, .env loader
 services/
   recommend-hype.js
   recommend-hyde.js
+  find-by-director.js
+  find-similar.js
 ingest/
   hype.js                   builds the graph with plot and question indexes and keywords (HyPE)
   hyde.js                   builds the graph with the plot index and keywords (HyDE)
@@ -61,7 +63,17 @@ Requires Neo4j 5.11+ and Ollama. Connection settings are in `.env`.
 claude mcp add movie-rag -- node /path/to/GraphRAG-MCP-Boilerplate/app.js
 ```
 
-The MCP server returns the matched movies with their directors' other works, similar movies and plots, and the client model such as Claude picks three and writes the recommendation. It uses HyPE by default. To use HyDE, import `recommendHyde` from `services/recommend-hyde.js` in `app.js` and call it instead of `recommendHype`.
+The MCP server has three tools.
+
+ - recommend_movies : searches by mood, setting or theme and returns the matched movies with their directors' other works, similar movies and plots
+ - find_by_director : returns the movies made by a director
+ - find_similar : returns movies that share keywords with a given movie, most shared first
+
+recommend_movies takes requests about mood or story, so Gemma2 rewrites them before the vector search. find_by_director and find_similar only need a director's name or a movie title, so they skip that step.
+
+The client model such as Claude decides which tool to call from the request, and can call more than one when needed. Asked for movies like Inside Out, for example, it looks for movies that share its keywords and also searches by its theme. It then writes the answer from the results.
+
+recommend_movies uses HyPE by default. To use HyDE, import `recommendHyde` from `services/recommend-hyde.js` in `app.js` and call it instead of `recommendHype`.
 
 Running `ingest/hyde.js` removes the question nodes' links, so run `ingest/hype.js` again before using the MCP server.
 
@@ -76,9 +88,17 @@ The same search also works without MCP. `chat.js` registers `recommendHype` as a
 
 ## Example
 
-MCP with Claude Desktop
+Recommending by mood (recommend_movies)
 
-![MCP](./data/example2.png)
+![Recommend](./data/mcp_recommend.png)
+
+Other movies by a director (find_by_director)
+
+![Director](./data/mcp_director.png)
+
+Movies like Inside Out (find_similar and recommend_movies)
+
+![Similar](./data/mcp_similar.png)
 
 Function calling with qwen2.5
 
