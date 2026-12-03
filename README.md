@@ -12,7 +12,7 @@ This boilerplate shows how to build a GraphRAG MCP server on Neo4j 5.22, using m
 
 Genres are separate nodes, so movies that share a genre are linked through the same node.
 
-Keywords work the same way. Gemma2 extracts 3-5 topic keywords from each movie, and movies that share two or more keywords are listed as similar movies. Keywords used by more than 20 movies, such as action or crime, are skipped because they work like genres. Chappie, for example, is linked to I, Robot through "robot" and "artificial intelligence", while the same director's District 9 is not.
+Keywords work the same way. Gemma2 extracts 3-5 topic keywords from each movie, and movies that share two or more keywords are listed as similar movies. Chappie, for example, is linked to I, Robot through "robot" and "artificial intelligence", while the same director's District 9 is not. Keywords used by more than 20 movies, such as action or crime, are skipped because they work like genres.
 
 ## Search
 
@@ -20,8 +20,6 @@ Keywords work the same way. Gemma2 extracts 3-5 topic keywords from each movie, 
  - HyPE: compares the request with hypothetical questions generated for each movie in advance (used by the MCP server)
 
 HyDE matches plot against plot. HyPE matches question against question.
-
-HyPE adds EmbeddingGemma's `task: sentence similarity | query:` prefix to both the request and the stored questions. In testing, this put more of the right movies in the top five. HyDE showed no difference with the matching `title: none | text:` prefix, so it is left without one.
 
 With 300 movies, HyPE put the right movies higher for requests about a subject or setting, such as a magic school or a prison escape. HyDE did better when the request reads like a plot, such as being stranded alone in space, but it needs one more Gemma2 call per request. The better choice depends on the data and on what users tend to ask, so test both before extending this.
 
