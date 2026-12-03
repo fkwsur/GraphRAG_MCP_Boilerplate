@@ -92,6 +92,10 @@ Recommending by mood (recommend_movies)
 
 ![Recommend](./data/mcp_recommend.png)
 
+Other works by the same director in the results (recommend_movies)
+
+![Director works](./data/mcp_director_works.png)
+
 Other movies by a director (find_by_director)
 
 ![Director](./data/mcp_director.png)
